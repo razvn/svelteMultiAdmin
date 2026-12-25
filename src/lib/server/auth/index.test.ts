@@ -85,6 +85,14 @@ describe('local auth', () => {
 		expect(await loginLocal(event, 'root', 'bad', deps)).toBe('invalid');
 		expect(await loginLocal(event, 'root', 'password-1', deps)).toBe('locked');
 	});
+	it('counts parallel attempts too', async () => {
+		const { event, deps } = await setup();
+		const results = await Promise.all(
+			Array.from({ length: 6 }, () => loginLocal(event, 'root', 'bad', deps))
+		);
+		expect(results.filter((r) => r === 'invalid')).toHaveLength(2);
+		expect(results.filter((r) => r === 'locked')).toHaveLength(4);
+	});
 	it('ignores a tampered cookie', async () => {
 		const { event, deps, jar } = await setup();
 		await loginLocal(event, 'root', 'password-1', deps);

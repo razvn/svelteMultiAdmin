@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
 	ConfigError,
@@ -18,23 +19,29 @@ const ctx = (appId: OverlayContext['appId']): OverlayContext => ({
 });
 
 const sample = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
-const MYADMIN_SAMPLE = '/Users/raz/dev/perso/svelte/svelteMyAdmin/svelteMyAdmin/config.sample.json';
-const REDIS_SAMPLE = '/Users/raz/dev/perso/svelte/svelteRedisAdmin/config.sample.json';
+// The bundled apps are submodules: `git submodule update --init`, else the tests on their samples are skipped.
+const vendored = (app: string) =>
+	fileURLToPath(new URL(`../../../vendor/${app}/config.sample.json`, import.meta.url));
+const MYADMIN_SAMPLE = vendored('svelteMyAdmin');
+const REDIS_SAMPLE = vendored('svelteRedisAdmin');
 
 describe('overlayRedisAdmin', () => {
-	it('switches the sample to the header plugin on loopback', () => {
-		const out = overlayRedisAdmin(sample(REDIS_SAMPLE), ctx('redisadmin')) as Record<string, any>;
-		expect(out.auth).toMatchObject({
-			plugin: 'header',
-			header: IDENTITY_HEADERS.user,
-			headerGroups: IDENTITY_HEADERS.groups,
-			headerRole: IDENTITY_HEADERS.role,
-			headerServers: IDENTITY_HEADERS.servers,
-			trustedProxies: [...LOOPBACK]
-		});
-		expect(out.Portal).toEqual({ url: 'https://admin.example.com', label: 'Admin portal' });
-		expect(out.Servers).toHaveLength(2);
-	});
+	it.skipIf(!existsSync(REDIS_SAMPLE))(
+		'switches the sample to the header plugin on loopback',
+		() => {
+			const out = overlayRedisAdmin(sample(REDIS_SAMPLE), ctx('redisadmin')) as Record<string, any>;
+			expect(out.auth).toMatchObject({
+				plugin: 'header',
+				header: IDENTITY_HEADERS.user,
+				headerGroups: IDENTITY_HEADERS.groups,
+				headerRole: IDENTITY_HEADERS.role,
+				headerServers: IDENTITY_HEADERS.servers,
+				trustedProxies: [...LOOPBACK]
+			});
+			expect(out.Portal).toEqual({ url: 'https://admin.example.com', label: 'Admin portal' });
+			expect(out.Servers).toHaveLength(2);
+		}
+	);
 	it('keeps an operator cookieSecret, derives one otherwise, and does not mutate the input', () => {
 		const input = { Servers: [], cookieSecret: 'operator-secret' };
 		expect((overlayRedisAdmin(input, ctx('redisadmin')) as any).cookieSecret).toBe(
@@ -95,9 +102,12 @@ describe('overlayMyAdmin', () => {
 			overlayMyAdmin({ Servers: [{ verbose: 'Staging', host: 'h' }] }, ctx('myadmin'))
 		).toThrow(/Servers\[0\] \(Staging\)/);
 	});
-	it('the sample (cookie auth, no user) is refused with a clear message', () => {
-		expect(() => overlayMyAdmin(sample(MYADMIN_SAMPLE), ctx('myadmin'))).toThrow(ConfigError);
-	});
+	it.skipIf(!existsSync(MYADMIN_SAMPLE))(
+		'the sample (cookie auth, no user) is refused with a clear message',
+		() => {
+			expect(() => overlayMyAdmin(sample(MYADMIN_SAMPLE), ctx('myadmin'))).toThrow(ConfigError);
+		}
+	);
 });
 
 describe('parseAppId', () => {

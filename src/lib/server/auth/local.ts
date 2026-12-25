@@ -120,12 +120,15 @@ export async function openLocalUserStore(
 			null,
 			'\t'
 		);
-		writing = writing.then(async () => {
-			await mkdir(dirname(usersFile), { recursive: true });
-			const tmp = `${usersFile}.${process.pid}.tmp`;
-			await writeFile(tmp, snapshot, { mode: 0o600 });
-			await rename(tmp, usersFile);
-		});
+		// After the previous write whatever its outcome: one failure must not block every later save.
+		writing = writing
+			.catch(() => {})
+			.then(async () => {
+				await mkdir(dirname(usersFile), { recursive: true });
+				const tmp = `${usersFile}.${process.pid}.tmp`;
+				await writeFile(tmp, snapshot, { mode: 0o600 });
+				await rename(tmp, usersFile);
+			});
 		return writing;
 	};
 

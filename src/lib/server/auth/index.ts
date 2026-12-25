@@ -93,11 +93,10 @@ export async function loginLocal(
 	if (config.auth.type !== 'local') return 'invalid';
 	const key = username.trim().toLowerCase();
 	if (deps.limiter.locked(key)) return 'locked';
+	// Counted before the (slow) check: parallel attempts must not all pass `locked` first.
+	deps.limiter.fail(key);
 	const user = await (await deps.users()).verify(username, password);
-	if (!user) {
-		deps.limiter.fail(key);
-		return 'invalid';
-	}
+	if (!user) return 'invalid';
 	deps.limiter.clear(key);
 	const store = deps.sessions();
 	const session = store.create(localIdentity(user));

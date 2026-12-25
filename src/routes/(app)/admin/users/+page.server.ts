@@ -45,7 +45,7 @@ export const actions: Actions = {
 	remove: async ({ request, locals }) => {
 		const t = locals.i18n.t;
 		if (!locals.principal?.grants.userAdmin) error(403, t('User administration is not allowed.'));
-		const username = String((await request.formData()).get('username') ?? '');
+		const username = String((await request.formData()).get('username') ?? '').trim();
 		if (username.toLowerCase() === locals.principal.user) {
 			return fail(400, { username, error: t('You cannot delete yourself.') });
 		}

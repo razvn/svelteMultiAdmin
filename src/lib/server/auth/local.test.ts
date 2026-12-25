@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, statSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -31,6 +31,16 @@ describe('LocalUserStore', () => {
 		await expect(openLocalUserStore(tmp(), 'admin', { env: {} })).rejects.toThrow(
 			/MULTIADMIN_BOOTSTRAP_PASSWORD/
 		);
+	});
+	it('saves again after a failed write', async () => {
+		const file = tmp();
+		const store = await openLocalUserStore(file, null);
+		const bob = { username: 'bob', groups: [], email: null, disabled: false };
+		mkdirSync(file); // rename() onto a directory fails
+		await expect(store.upsert({ ...bob, password: 'longenough' })).rejects.toThrow();
+		rmdirSync(file);
+		await store.upsert({ ...bob, groups: ['devs'] });
+		expect((await openLocalUserStore(file, null)).get('bob')?.groups).toEqual(['devs']);
 	});
 	it('verifies passwords, rejects unknown and disabled users', async () => {
 		const store = await openLocalUserStore(tmp(), null);
