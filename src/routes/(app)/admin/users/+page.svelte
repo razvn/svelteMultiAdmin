@@ -69,7 +69,7 @@
 						</Table.Cell>
 						<Table.Cell class="text-end">
 							{#if user.username !== data.me}
-								<form method="POST" action="?/remove" use:enhance class="inline">
+								<form method="POST" action="?/remove" {@attach enhance()} class="inline">
 									<input type="hidden" name="username" value={user.username} />
 									<Button type="submit" variant="outline" size="sm">{t('Delete')}</Button>
 								</form>
@@ -85,12 +85,12 @@
 <Card.Root class="gap-0 py-0">
 	<Card.Header class="border-b py-5">
 		<Card.Title>{t('Add or update a user')}</Card.Title>
-		<Card.Description
-			>{t("Leave the password empty to keep an existing user's password.")}</Card.Description
-		>
+		<Card.Description>
+			{t("Leave the password empty to keep an existing user's password.")}
+		</Card.Description>
 	</Card.Header>
 	<Card.Content class="p-5">
-		<form method="POST" action="?/save" use:enhance class="grid gap-4 sm:grid-cols-2">
+		<form method="POST" action="?/save" {@attach enhance()} class="grid gap-4 sm:grid-cols-2">
 			<div class="flex flex-col gap-2">
 				<Label for="username">{t('Username')}</Label>
 				<Input id="username" name="username" value={form?.username ?? ''} required />

@@ -38,8 +38,8 @@
 			<CircleAlert />
 			<Alert.Description>{message}</Alert.Description>
 		</Alert.Root>
-		<a href={resolve('/(app)')} class={buttonVariants({ variant: 'outline' })}
-			>{t('Back to the portal')}</a
-		>
+		<a href={resolve('/(app)')} class={buttonVariants({ variant: 'outline' })}>
+			{t('Back to the portal')}
+		</a>
 	</Card.Content>
 </Card.Root>

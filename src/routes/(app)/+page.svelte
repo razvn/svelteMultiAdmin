@@ -38,7 +38,7 @@
 {:else}
 	<div class="grid gap-4 sm:grid-cols-2">
 		{#each data.apps as app (app.id)}
-			{@const Icon = details[app.id].icon}
+			{const Icon = $derived(details[app.id].icon)}
 			<Card.Root data-testid="app-{app.id}">
 				<Card.Header>
 					<div class="flex items-center gap-3">
